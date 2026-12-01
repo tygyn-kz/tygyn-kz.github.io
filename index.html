@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tygyn: 10 000 адам бір ауданда. Мобильді желінің шамадан тыс жүктемесі және оны шешу жолдары (4G, 5G).">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Tygyn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+/* Layout: sticky top bar (desktop nav) + bottom tab bar on phones; "Стадион" view = 3D scene beside a control panel, other views = readable column. */
+:root{
+  --bg:#F3F4F7; --surface:#FFFFFF; --soft:#EBEDF2; --line:#DFE2E9;
+  --ink:#12151C; --muted:#5B6271; --faint:#8A90A0;
+  --g4:#C26A17; --g4-soft:#FBEADB; --g5:#0A8A7B; --g5-soft:#D8F1EC;
+  --ok:#1B8A4A; --ok-soft:#DDF3E5; --warn:#A86A0F; --warn-soft:#FBEFD6; --bad:#C2372C; --bad-soft:#FBE1DE;
+  --focus:#3D5AFE;
+  --night:#121833;
+  --f-body:"Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-display:"Unbounded", "Onest", system-ui, sans-serif;
+  --r:14px; --r-s:10px;
+  --head-h:58px; --tab-h:64px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1117; --surface:#161A22; --soft:#1E232D; --line:#272D38;
+  --ink:#ECEEF3; --muted:#A0A7B5; --faint:#727a8a;
+  --g4:#EE9A4E; --g4-soft:#3A2715; --g5:#33C4B1; --g5-soft:#0F322D;
+  --ok:#45C27A; --ok-soft:#123020; --warn:#E5AA45; --warn-soft:#352812; --bad:#F06D62; --bad-soft:#3A1715;
+  --focus:#8C9EFF; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1117; --surface:#161A22; --soft:#1E232D; --line:#272D38;
+  --ink:#ECEEF3; --muted:#A0A7B5; --faint:#727a8a;
+  --g4:#EE9A4E; --g4-soft:#3A2715; --g5:#33C4B1; --g5-soft:#0F322D;
+  --ok:#45C27A; --ok-soft:#123020; --warn:#E5AA45; --warn-soft:#352812; --bad:#F06D62; --bad-soft:#3A1715;
+  --focus:#8C9EFF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{height:var(--head-h);display:flex;align-items:center;gap:20px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.brand i{display:inline-flex;gap:2px;align-items:flex-end;height:16px}
+.brand i b{width:4px;border-radius:1px;background:var(--ink)}
+.brand i b:nth-child(1){height:5px}.brand i b:nth-child(2){height:9px}.brand i b:nth-child(3){height:13px}.brand i b:nth-child(4){height:16px;background:var(--bad)}
+.nav{display:flex;gap:4px;flex:1;min-width:0}
+.nav a{padding:7px 12px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:500;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--soft)}
+.nav a[aria-current="page"]{color:var(--ink);background:var(--soft)}
+.lang{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.lang button{border:0;background:transparent;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* bottom tabs (phones) */
+.tabs{display:none}
+@media (max-width:760px){
+  .nav{display:none}
+  .top-in{justify-content:space-between}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--faint);font-size:11px;font-weight:500;padding:4px 0;text-align:center;line-height:1.15}
+  .tabs a svg{width:22px;height:22px}
+  .tabs a[aria-current="page"]{color:var(--ink);font-weight:700}
+  main{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 12px)}
+}
+
+/* views */
+.view[hidden]{display:none!important}
+.page{max-width:1040px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+.page-head{display:grid;gap:10px;max-width:68ch}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.015em}
+.lead{color:var(--muted);font-size:16px;max-width:66ch}
+.h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.muted{color:var(--muted)}
+
+/* SIM layout */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.stage-wrap{position:sticky;top:calc(var(--head-h) + env(safe-area-inset-top,0px));height:calc(100dvh - var(--head-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--night);overflow:hidden}
+#scene{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#scene:active{cursor:grabbing}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.94);color:#12151C;font-size:12px;font-weight:600;padding:4px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:opacity .3s}
+.lbl.bad{background:#C2372C;color:#fff}
+.lbl.ok{background:#1B8A4A;color:#fff}
+.lbl.warn{background:#E5AA45;color:#1d1405}
+.lbl[data-off="1"]{opacity:0}
+.hud{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hud .chip{pointer-events:none;background:rgba(10,14,30,.72);color:#fff;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:10px;padding:6px 10px;font-size:12px;display:flex;gap:6px;align-items:center}
+.hud .dot{width:8px;height:8px;border-radius:50%}
+.zoom{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:14px;display:grid;gap:6px}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,30,.7);color:#fff;font-size:18px;cursor:pointer}
+.legend{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:14px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#e8ebf5;background:rgba(10,14,30,.6);padding:6px 10px;border-radius:10px;pointer-events:none}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.panel{background:var(--surface);border-left:1px solid var(--line);padding-block:24px 40px;padding-left:22px;padding-right:max(22px,env(safe-area-inset-right,0px));display:grid;gap:22px;align-content:start;min-width:0}
+.panel .h1{font-size:25px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 6px;cursor:pointer;font-weight:500;color:var(--muted);font-size:14px;line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg.tech button[data-v="g4"][aria-pressed="true"]{color:var(--g4)}
+.seg.tech button[data-v="g5"][aria-pressed="true"]{color:var(--g5)}
+.field{display:grid;gap:8px}
+.field-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.field-top b{font-size:15px}
+input[type=range]{width:100%;accent-color:var(--ink);height:22px}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{border:1px solid var(--line);border-radius:var(--r-s);padding:12px 12px 10px;display:grid;gap:2px;position:relative}
+.metric .k{font-size:12.5px;color:var(--muted);line-height:1.3}
+.metric .v{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.metric .v small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
+.metric .s{font-size:12px;color:var(--faint)}
+.metric::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--line)}
+.metric[data-st="ok"]::before{background:var(--ok)}
+.metric[data-st="warn"]::before{background:var(--warn)}
+.metric[data-st="bad"]::before{background:var(--bad)}
+.metric[data-st="bad"] .v{color:var(--bad)}
+.bneck{font-size:13px;padding:9px 12px;border-radius:10px;background:var(--soft);display:flex;gap:8px;align-items:flex-start}
+.bneck b{white-space:nowrap}
+.apps{display:flex;flex-wrap:wrap;gap:6px}
+.app{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.app i{font-style:normal;font-weight:700}
+.app[data-ok="1"]{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.app[data-ok="0"]{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.crit{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:var(--r-s);padding:11px 12px;border:1px solid var(--line)}
+.crit .t{font-size:13px;line-height:1.35}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.g4{background:var(--g4-soft);color:var(--g4)}
+.pill.g5{background:var(--g5-soft);color:var(--g5)}
+
+.sols{display:grid;gap:0;border-top:1px solid var(--line)}
+.sol{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sol .n{font-weight:600;font-size:15px;line-height:1.3}
+.sol .d{grid-column:1/-1;font-size:13.5px;color:var(--muted);line-height:1.45}
+.sol .e{grid-column:1/-1;font-size:12.5px;font-weight:600}
+.sol .e.g4{color:var(--g4)} .sol .e.g5{color:var(--g5)}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked + span{background:var(--ink)}
+.sw input:checked + span::after{transform:translateX(18px)}
+.sw input:focus-visible + span{outline:2px solid var(--focus);outline-offset:2px}
+.note{font-size:12.5px;color:var(--faint);line-height:1.5}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:9px 14px;background:var(--ink);color:var(--surface);font-weight:600;cursor:pointer;text-decoration:none;font-size:14px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+
+@media (max-width:980px){
+  .sim{grid-template-columns:1fr}
+  .stage-wrap{position:relative;top:0;height:min(62vh,560px);min-height:320px}
+  .panel{border-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+
+/* causes */
+.chart-card{padding:20px;display:grid;gap:12px}
+.chart-wrap{overflow-x:auto}
+.chart-wrap svg{display:block;width:100%;min-width:560px;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.chart-legend span{display:flex;align-items:center;gap:6px}
+.chart-legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.causes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cause{padding:18px;display:grid;gap:8px;align-content:start}
+.cause h3{font-size:16px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+.cause h3 .idx{font-size:12px;color:var(--faint);font-weight:600}
+.cause p{font-size:14px;color:var(--muted)}
+.helps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--faint);margin-top:2px}
+.helps a,.helps span.t{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:500}
+.helps a:hover{background:var(--line)}
+@media (max-width:700px){.causes{grid-template-columns:1fr}}
+
+/* compare */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-size:13px;color:var(--muted);font-weight:600;background:var(--soft)}
+thead th.c4{color:var(--g4)} thead th.c5{color:var(--g5)}
+td:first-child{font-weight:600;width:22%}
+td .lvl{display:inline-block;margin-bottom:5px}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.res{padding:16px;display:grid;gap:10px;align-content:start}
+.res h3{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.res .row{display:grid;gap:4px}
+.res .row .k{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.res .row .k b{color:var(--ink);font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+@media (max-width:900px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.results{grid-template-columns:1fr}}
+.callout{padding:18px 20px;border-radius:var(--r);background:var(--soft);display:grid;gap:8px;max-width:78ch}
+.callout p{font-size:15px}
+
+/* plan */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.phase{padding:18px;display:grid;gap:10px;align-content:start}
+.phase .when{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.phase h3{font-size:16px}
+.phase ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;color:var(--muted)}
+@media (max-width:1000px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.phases{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px;display:grid;gap:4px}
+.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.kpi .k{font-size:13px;color:var(--muted)}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cost{display:inline-flex;gap:2px}
+.cost i{width:7px;height:12px;border-radius:2px;background:var(--line);display:inline-block}
+.cost i.on{background:var(--ink)}
+.summary{padding:22px;display:grid;gap:12px;background:var(--ink);color:var(--surface);border-radius:var(--r)}
+.summary h2{font-family:var(--f-display);font-size:19px;font-weight:600}
+.summary ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#sim" aria-label="Tygyn"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Tygyn</a>
+    <nav class="nav" aria-label="Main" id="nav"></nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-kk" data-lang="kk" aria-pressed="true">Қаз</button>
+      <button type="button" id="lang-ru" data-lang="ru" aria-pressed="false">Рус</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ SIM ============ -->
+  <section class="view" id="v-sim" data-view="sim">
+    <div class="sim">
+      <div class="stage-wrap" id="stage">
+        <canvas id="scene" aria-label="3D stadium"></canvas>
+        <div class="labels" id="labels"></div>
+        <div class="hud" id="hud"></div>
+        <div class="legend" id="legend"></div>
+        <div class="zoom">
+          <button type="button" id="zin" aria-label="Zoom in">+</button>
+          <button type="button" id="zout" aria-label="Zoom out">−</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="page-head" style="gap:8px">
+          <div class="eyebrow" data-i="simEyebrow"></div>
+          <h1 class="h1" data-i="simTitle"></h1>
+          <p class="muted" data-i="simLead"></p>
+        </div>
+
+        <div class="field">
+          <div class="seg" id="scen" role="group"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><span data-i="techLabel"></span></div>
+          <div class="seg tech" id="tech" role="group">
+            <button type="button" id="tech-g4" data-v="g4" aria-pressed="true">4G LTE</button>
+            <button type="button" id="tech-g5" data-v="g5" aria-pressed="false">5G NR</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="people" data-i="peopleLabel"></label><b class="num" id="peopleVal"></b></div>
+          <input type="range" id="people" min="300" max="20000" step="100" value="10000">
+        </div>
+
+        <div class="metrics" id="metrics"></div>
+        <div class="bneck" id="bneck"></div>
+
+        <div class="field">
+          <div class="field-top"><span data-i="appsLabel"></span></div>
+          <div class="apps" id="apps"></div>
+        </div>
+
+        <div class="crit" id="crit"></div>
+
+        <div class="field">
+          <h2 class="h2" data-i="solTitle"></h2>
+          <div class="sols" id="sols"></div>
+        </div>
+        <p class="note" data-i="modelNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAUSES ============ -->
+  <section class="view" id="v-causes" data-view="causes" hidden>
+    <div class="page">
+      <div class="page-head">
+        <div class="eyebrow" data-i="causesEyebrow"></div>
+        <h1 class="h1" data-i="causesTitle"></h1>
+        <p class="lead" data-i="causesLead"></p>
+      </div>
+      <div class="card chart-card">
+        <h2 class="h2" data-i="chartTitle"></h2>
+        <p class="muted" style="font-size:14px" data-i="chartSub"></p>
+        <div class="chart-wrap" id="chart"></div>
+        <div class="chart-legend" id="chartLegend"></div>
+      </div>
+      <div class="causes" id="causes"></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section class="view" id="v-compare" data-view="compare" hidden>
+    <div class="page">
+      <div class="page-head">
+        <div class="eyebrow" data-i="cmpEyebrow"></div>
+        <h1 class="h1" data-i="cmpTitle"></h1>
+        <p class="lead" data-i="cmpLead"></p>
+      </div>
+      <div class="tbl-wrap"><table id="cmpTable"></table></div>
+      <div class="page-head" style="gap:6px">
+        <h2 class="h2" data-i="resTitle"></h2>
+        <p class="muted" style="font-size:14px" data-i="resSub"></p>
+      </div>
+      <div class="results" id="results"></div>
+      <div class="callout"><h2 class="h2" data-i="cmpConclTitle"></h2><p data-i="cmpConcl"></p></div>
+    </div>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section class="view" id="v-plan" data-view="plan" hidden>
+    <div class="page">
+      <div class="page-head">
+        <div class="eyebrow" data-i="planEyebrow"></div>
+        <h1 class="h1" data-i="planTitle"></h1>
+        <p class="lead" data-i="planLead"></p>
+      </div>
+      <div class="phases" id="phases"></div>
+      <div class="page-head" style="gap:6px"><h2 class="h2" data-i="measTitle"></h2></div>
+      <div class="tbl-wrap"><table id="measTable"></table></div>
+      <div class="page-head" style="gap:6px"><h2 class="h2" data-i="kpiTitle"></h2></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="summary" id="summary"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Tabs"></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* ================= i18n ================= */
+let lang = 'kk';
+try{ const s = localStorage.getItem('tygyn-lang'); if(s==='kk'||s==='ru') lang=s; }catch(e){}
+const L = o => (o && typeof o==='object') ? (o[lang] ?? o.kk) : o;
+const fmt = (n, d=0) => {
+  const s = Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+  return s.replace(/ /g,' ');
+};
+
+const UI = {
+  simEyebrow:{kk:'5-тапсырма · Шамадан тыс жүктеме',ru:'Задание 5 · Перегрузка сети'},
+  simTitle:{kk:'10 000 адам бір ауданда',ru:'10 000 человек в одном районе'},
+  simLead:{kk:'Орталық стадиондағы концерт. Бәрі бір уақытта видео түсіріп, сторис жібереді, интернет баяулап, байланыс үзіледі. Шешімдерді қосып, желі қалай өзгеретінін көріңіз.',
+           ru:'Концерт на Центральном стадионе. Все одновременно снимают видео и выкладывают сторис, интернет тормозит, связь рвётся. Включайте решения и смотрите, как меняется сеть.'},
+  techLabel:{kk:'Желі технологиясы',ru:'Технология сети'},
+  peopleLabel:{kk:'Аудандағы адам саны',ru:'Людей в районе'},
+  appsLabel:{kk:'Телефонда не жұмыс істейді',ru:'Что работает в телефоне'},
+  solTitle:{kk:'Техникалық шешімдер',ru:'Технические решения'},
+  modelNote:{kk:'Модель оқу мақсатында жеңілдетілген: адамдардың 20%-ы бір мезгілде белсенді, әрқайсысына 1 Мбит/с қажет. Спектрлік тиімділік: 4G-де 1,6, 5G-де 2,0 бит/с/Гц. Бір сотадағы белсенді қосылым шегі: 4G-де 600, 5G-де 1200. Сандар бағдар үшін берілген.',
+             ru:'Модель упрощена для учебных целей: 20% людей активны одновременно, каждому нужно 1 Мбит/с. Спектральная эффективность: 1,6 бит/с/Гц в 4G и 2,0 в 5G. Лимит активных подключений на соту: 600 в 4G, 1200 в 5G. Числа ориентировочные.'},
+  causesEyebrow:{kk:'Талдау',ru:'Анализ'},
+  causesTitle:{kk:'Неге желі тығылып қалады',ru:'Почему сеть захлёбывается'},
+  causesLead:{kk:'10 000 адам × 20% белсенді × 1 Мбит/с ≈ 2 Гбит/с сұраныс. Стадионға қызмет ететін бір мұнараның 4G сыйымдылығы шамамен 100 Мбит/с. Сұраныс сыйымдылықтан 20 есе көп.',
+              ru:'10 000 человек × 20% активных × 1 Мбит/с ≈ 2 Гбит/с спроса. Ёмкость одной вышки 4G у стадиона около 100 Мбит/с. Спрос в 20 раз больше ёмкости.'},
+  chartTitle:{kk:'Кеш бойғы сұраныс пен желі сыйымдылығы',ru:'Спрос и ёмкость сети в течение вечера'},
+  chartSub:{kk:'Ось логарифмдік. Сұраныс сызығы сыйымдылық сызығынан жоғары болса, желі тығылады.',ru:'Шкала логарифмическая. Где кривая спроса выше линии ёмкости, сеть перегружена.'},
+  cmpEyebrow:{kk:'Салыстыру',ru:'Сравнение'},
+  cmpTitle:{kk:'Бір мәселе, екі желі',ru:'Одна проблема, две сети'},
+  cmpLead:{kk:'Шешімдер 4G мен 5G-де аттас, бірақ мүмкіндігі әртүрлі. Кестеде әр шара екі желіде қалай жүзеге асатыны көрсетілген.',ru:'Решения в 4G и 5G называются одинаково, но возможности у них разные. В таблице показано, как каждая мера реализуется в обеих сетях.'},
+  resTitle:{kk:'Модель нәтижесі: 10 000 адам',ru:'Результат модели: 10 000 человек'},
+  resSub:{kk:'Бастапқы күй және барлық алты шара қосылғандағы күй.',ru:'Исходное состояние и состояние со всеми шестью мерами.'},
+  cmpConclTitle:{kk:'Қорытынды',ru:'Вывод'},
+  cmpConcl:{kk:'Екі желіде де жол бірдей: сотаны көбейту, жолақ пен антеннаны кеңейту, трафикті басқару. 4G барлық шарамен шегіне жетеді: жүктеме 100%-ға жуық, резерв жоқ. 5G-де 100 МГц жолақ, Massive MIMO және нақты Network Slicing бар, сондықтан сол 10 000 адамға 5 есе көп жылдамдық және шамамен 13 мс кідіріс береді.',
+            ru:'В обеих сетях путь один: больше сот, шире полоса и больше антенн, управление трафиком. 4G со всеми мерами выходит на предел: загрузка около 100%, запаса нет. В 5G есть полоса 100 МГц, Massive MIMO и настоящий Network Slicing, поэтому те же 10 000 человек получают в 5 раз больше скорости и задержку около 13 мс.'},
+  planEyebrow:{kk:'Байланыс операторына',ru:'Оператору связи'},
+  planTitle:{kk:'Қорытынды ұсыныстар',ru:'Итоговые рекомендации'},
+  planLead:{kk:'Шаралар уақыт бойынша реттелген. Арзан әрі тез шаралар алдымен, қымбат жабдық жоспарлы түрде.',ru:'Меры упорядочены по времени. Сначала быстрые и дешёвые, дорогое оборудование по плану.'},
+  measTitle:{kk:'Шаралар: әсері, құны, мерзімі',ru:'Меры: эффект, стоимость, срок'},
+  kpiTitle:{kk:'Іс-шара кезіндегі KPI мақсаттары',ru:'Целевые KPI во время мероприятия'},
+};
+
+const VIEWS = [
+  {id:'sim', n:{kk:'Стадион',ru:'Стадион'}, icon:'<path d="M3 9c0-2 4-3.5 9-3.5S21 7 21 9v6c0 2-4 3.5-9 3.5S3 17 3 15z"/><path d="M3 9c0 2 4 3.5 9 3.5S21 11 21 9"/>'},
+  {id:'causes', n:{kk:'Себептер',ru:'Причины'}, icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>'},
+  {id:'compare', n:{kk:'4G және 5G',ru:'4G и 5G'}, icon:'<path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/>'},
+  {id:'plan', n:{kk:'Ұсыныстар',ru:'Рекомендации'}, icon:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>'},
+];
+
+/* ================= MODEL ================= */
+// MODEL-START
+const P = {
+  active:0.2, demand:1.0,
+  g4:{bw:20, caBw:50, se:1.6, mimo:1.5, sBw:20, sCaBw:40, sSe:2.2, rrcM:600, rrcS:200, L0:35},
+  g5:{bw:100, caBw:140, se:2.0, mimo:2.5, sBw:100, sCaBw:140, sSe:2.6, rrcM:1200, rrcS:400, L0:12},
+  cowSectors:6, cowSe:0.9, smallN:12, smallShare:0.55, bhBase:1000, bhFiber:10000
+};
+function latency(L0, rho){
+  if(rho < 0.9) return L0 + 5*rho/(1-rho);
+  return L0 + 45 + 250*Math.log2(rho/0.9);
+}
+function model(s){
+  const g = P[s.tech];
+  const active = s.people*P.active;
+  const bw = s.ca ? g.caBw : g.bw;
+  const macroCap = bw*g.se*(s.mimo ? g.mimo : 1);
+  const nCow = s.cow ? P.cowSectors : 0;
+  const nSmall = s.small ? P.smallN : 0;
+  const smallCap = (s.ca ? g.sCaBw : g.sBw)*g.sSe;
+  const share = s.small ? P.smallShare : 0;
+  const aM = active*(1-share), aS = active*share;
+  const radioM = 3*macroCap + nCow*macroCap*P.cowSe;
+  const radioS = nSmall*smallCap;
+  const sliceTax = (s.slice && s.tech==='g5') ? 0.95 : 1;
+  const radio = (radioM + radioS)*sliceTax;
+  const bh = s.fiber ? P.bhFiber : P.bhBase;
+  const cap = Math.min(radio, bh);
+  const bottleneck = radio > bh ? 'bh' : 'radio';
+  const servM = Math.min(aM, (3+nCow)*g.rrcM);
+  const servS = Math.min(aS, nSmall*g.rrcS);
+  const served = servM + servS;
+  const blocked = active>0 ? 1 - served/active : 0;
+  const rho = active*P.demand/cap;
+  const speed = Math.min(served>0 ? cap/served : cap, 300);
+  const lat = latency(g.L0, rho);
+  const timeouts = rho>1 ? Math.min(0.45, 0.06*Math.log2(rho)) : 0;
+  const drops = blocked + (1-blocked)*timeouts;
+  const bhScale = Math.min(1, bh/(radioM+radioS));
+  const rhoM = aM*P.demand/Math.max(1, radioM*bhScale);
+  const rhoS = nSmall ? aS*P.demand/Math.max(1, radioS*bhScale) : 0;
+  // emergency services
+  let cLat, cDrop, cMode;
+  if(!s.slice){ cLat = lat; cDrop = drops; cMode = 'none'; }
+  else if(s.tech==='g4'){ cLat = g.L0 + 20 + (rho>1 ? 40 : 0); cDrop = drops*0.3; cMode = 'qci'; }
+  else { cLat = g.L0 + 2; cDrop = 0; cMode = 'slice'; }
+  return {active, radio, bh, cap, bottleneck, rho, speed, lat, drops, blocked, rhoM, rhoS, cLat, cDrop, cMode, macroCap, smallCap};
+}
+// MODEL-END
+
+const SOLS = [
+  {id:'cow', n:{kk:'Қосымша базалық станциялар',ru:'Дополнительные базовые станции'},
+   d:{kk:'Стадион жанына екі мобильді станция (COW, «дөңгелектегі сота») әкелінеді, әрқайсысында 3 сектор. Пайдаланушылар 3 емес, 9 сотаға бөлінеді.',
+      ru:'К стадиону привозят две мобильные станции (COW, «сота на колёсах»), по 3 сектора. Пользователи делятся не на 3, а на 9 сот.'},
+   e:{g4:{kk:'4G: eNodeB, сота саны 3 → 9',ru:'4G: eNodeB, сот 3 → 9'}, g5:{kk:'5G: gNodeB, сота саны 3 → 9',ru:'5G: gNodeB, сот 3 → 9'}}},
+  {id:'small', n:{kk:'Шағын соталар (small cells)',ru:'Малые соты (small cells)'},
+   d:{kk:'Трибуна шатырына 12 шағын сота орнатылады. Олар адамдарға жақын, сигнал таза, сондықтан пайдаланушылардың 55%-ын өзіне алады.',
+      ru:'На козырьке трибун ставят 12 малых сот. Они близко к людям, сигнал чище, поэтому забирают 55% абонентов.'},
+   e:{g4:{kk:'4G: пико-соталар, 20 МГц',ru:'4G: пикосоты, 20 МГц'}, g5:{kk:'5G: n78 шағын соталар, 100 МГц',ru:'5G: малые соты n78, 100 МГц'}}},
+  {id:'mimo', n:{kk:'MIMO',ru:'MIMO'},
+   d:{kk:'Антенна саны көбейеді. Бір жиілікте бірнеше ағын қатар жүреді, 5G-де сәуле әр топқа бөлек бағытталады.',
+      ru:'Больше антенн. На одной частоте параллельно идут несколько потоков, в 5G луч наводится на каждую группу отдельно.'},
+   e:{g4:{kk:'4G: 2×2 → 4×4 MIMO, сыйымдылық ×1,5',ru:'4G: 2×2 → 4×4 MIMO, ёмкость ×1,5'}, g5:{kk:'5G: Massive MIMO 64T64R, MU-MIMO, ×2,5',ru:'5G: Massive MIMO 64T64R, MU-MIMO, ×2,5'}}},
+  {id:'ca', n:{kk:'Жиіліктерді агрегациялау',ru:'Агрегация частот'},
+   d:{kk:'Бірнеше жиілік жолағы бір арнаға біріктіріледі (Carrier Aggregation). Жол кеңейеді, бір пайдаланушыға көбірек ресурс тиеді.',
+      ru:'Несколько полос объединяются в один канал (Carrier Aggregation). Дорога шире, каждому достаётся больше ресурса.'},
+   e:{g4:{kk:'4G: B3 + B7 + B20, 20 → 50 МГц',ru:'4G: B3 + B7 + B20, 20 → 50 МГц'}, g5:{kk:'5G: n78 + n1/n3, 100 → 140 МГц',ru:'5G: n78 + n1/n3, 100 → 140 МГц'}}},
+  {id:'slice', n:{kk:'Network Slicing (желіні кесу)',ru:'Network Slicing (нарезка сети)'},
+   d:{kk:'Сыйымдылықты арттырмайды. Желі логикалық бөліктерге бөлінеді: жедел жәрдем, полиция және кассаларға кепілді ресурс беріледі.',
+      ru:'Ёмкость не добавляет. Сеть делится на логические части: скорой, полиции и кассам выделяется гарантированный ресурс.'},
+   e:{g4:{kk:'4G: нақты кесу жоқ, тек QCI/ARP басымдығы',ru:'4G: настоящей нарезки нет, только приоритет QCI/ARP'}, g5:{kk:'5G SA: шұғыл қызметтерге бөлек слайс (URLLC)',ru:'5G SA: отдельный слайс для экстренных служб (URLLC)'}}},
+  {id:'fiber', n:{kk:'Оптикалық backhaul',ru:'Оптический backhaul'},
+   d:{kk:'Станциялардан өзек желіге дейінгі арна. 1 Гбит/с радиорелелік желінің орнына 10 Гбит/с оптика тартылады.',
+      ru:'Канал от станций до ядра сети. Вместо радиорелейной линии 1 Гбит/с прокладывают оптику 10 Гбит/с.'},
+   e:{g4:{kk:'1 → 10 Гбит/с',ru:'1 → 10 Гбит/с'}, g5:{kk:'1 → 10 Гбит/с',ru:'1 → 10 Гбит/с'}}},
+];
+
+const SCEN = [
+  {id:'calm', n:{kk:'Қалыпты кеш',ru:'Обычный вечер'}, set:{people:300, cow:0,small:0,mimo:0,ca:0,slice:0,fiber:0}},
+  {id:'event', n:{kk:'Концерт',ru:'Концерт'}, set:{people:10000, cow:0,small:0,mimo:0,ca:0,slice:0,fiber:0}},
+  {id:'all', n:{kk:'Барлық шешім',ru:'Все решения'}, set:{people:10000, cow:1,small:1,mimo:1,ca:1,slice:1,fiber:1}},
+];
+
+const APPS = [
+  {n:{kk:'Хабарлама',ru:'Сообщения'}, ok:m=>m.speed>=0.03 && m.drops<0.2},
+  {n:{kk:'Фото, сторис',ru:'Фото, сторис'}, ok:m=>m.speed>=0.5 && m.drops<0.1},
+  {n:{kk:'Бейнеқоңырау',ru:'Видеозвонок'}, ok:m=>m.speed>=1 && m.lat<150 && m.drops<0.05},
+  {n:{kk:'HD видео',ru:'HD видео'}, ok:m=>m.speed>=2.5 && m.drops<0.05},
+  {n:{kk:'Тікелей эфир',ru:'Прямой эфир'}, ok:m=>m.speed>=4 && m.lat<100 && m.drops<0.02},
+];
+
+const S = {tech:'g4', people:10000, cow:0, small:0, mimo:0, ca:0, slice:0, fiber:0};
+let M = model(S);
+
+const st = {
+  speed: v => v>=2 ? 'ok' : v>=0.5 ? 'warn' : 'bad',
+  lat: v => v<=60 ? 'ok' : v<=150 ? 'warn' : 'bad',
+  drops: v => v<=0.01 ? 'ok' : v<=0.05 ? 'warn' : 'bad',
+  load: v => v<=0.8 ? 'ok' : v<=1.0 ? 'warn' : 'bad',
+};
+const fmtSpeed = v => v>=10 ? fmt(v,0) : v>=1 ? fmt(v,1) : v>=0.1 ? fmt(v,2) : fmt(v,3);
+const fmtLat = v => v>=1000 ? fmt(v/1000,1) : fmt(v,0);
+const latUnit = v => v>=1000 ? (lang==='ru'?'с':'с') : (lang==='ru'?'мс':'мс');
+
+/* ================= RENDER: nav ================= */
+const $ = s => document.querySelector(s);
+const svgIcon = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function renderNav(){
+  const cur = currentView();
+  $('#nav').innerHTML = VIEWS.map(v=>`<a href="#${v.id}" ${v.id===cur?'aria-current="page"':''}>${L(v.n)}</a>`).join('');
+  $('#tabs').innerHTML = VIEWS.map(v=>`<a href="#${v.id}" ${v.id===cur?'aria-current="page"':''}>${svgIcon(v.icon)}<span>${L(v.n)}</span></a>`).join('');
+}
+function currentView(){
+  const h = (location.hash||'').replace('#','');
+  return VIEWS.some(v=>v.id===h) ? h : 'sim';
+}
+function showView(){
+  const cur = currentView();
+  document.querySelectorAll('.view').forEach(el=>{ el.hidden = el.dataset.view!==cur; });
+  renderNav();
+  sceneActive(cur==='sim');
+  if(cur!=='sim') window.scrollTo(0,0);
+}
+
+/* ================= RENDER: sim panel ================= */
+function renderStatic(){
+  document.documentElement.lang = lang==='ru' ? 'ru' : 'kk';
+  document.querySelectorAll('[data-i]').forEach(el=>{ el.textContent = L(UI[el.dataset.i]); });
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lang===lang)));
+  $('#scen').innerHTML = SCEN.map(s=>`<button type="button" id="scen-${s.id}" data-s="${s.id}" aria-pressed="false">${L(s.n)}</button>`).join('');
+  $('#sols').innerHTML = SOLS.map(s=>`
+    <label class="sol" for="sw-${s.id}">
+      <span class="n">${L(s.n)}</span>
+      <span class="sw"><input type="checkbox" id="sw-${s.id}" data-k="${s.id}"><span></span></span>
+      <span class="d">${L(s.d)}</span>
+      <span class="e" data-e="${s.id}"></span>
+    </label>`).join('');
+  renderNav();
+  renderCauses(); renderCompare(); renderPlan();
+  update();
+}
+
+function update(){
+  M = model(S);
+  $('#peopleVal').textContent = fmt(S.people);
+  $('#people').value = S.people;
+  document.querySelectorAll('#tech button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===S.tech)));
+  SOLS.forEach(s=>{
+    const cb = document.getElementById('sw-'+s.id); if(cb) cb.checked = !!S[s.id];
+    const e = document.querySelector(`[data-e="${s.id}"]`); if(e){ e.textContent = L(s.e[S.tech]); e.className = 'e '+S.tech; }
+  });
+  // scenario pressed state
+  SCEN.forEach(sc=>{
+    const b = document.getElementById('scen-'+sc.id); if(!b) return;
+    const match = Object.keys(sc.set).every(k=>S[k]===sc.set[k]);
+    b.setAttribute('aria-pressed', String(match));
+  });
+  const ms = [
+    {k:{kk:'Бір адамға жылдамдық',ru:'Скорость на человека'}, v:fmtSpeed(M.speed), u:'Мбит/с', s:st.speed(M.speed), sub:{kk:'белсенді пайдаланушыға',ru:'на активного абонента'}},
+    {k:{kk:'Кідіріс',ru:'Задержка'}, v:fmtLat(M.lat), u:latUnit(M.lat), s:st.lat(M.lat), sub:{kk:'пинг, орташа',ru:'пинг, в среднем'}},
+    {k:{kk:'Байланыс үзілуі',ru:'Обрывы связи'}, v:fmt(M.drops*100, M.drops<0.1&&M.drops>0?1:0), u:'%', s:st.drops(M.drops), sub:{kk:'қосылмады немесе үзілді',ru:'не подключились или оборвались'}},
+    {k:{kk:'Желі жүктемесі',ru:'Загрузка сети'}, v:fmt(Math.min(M.rho*100, 9999),0), u:'%', s:st.load(M.rho), sub:{kk:'сұраныс ÷ сыйымдылық',ru:'спрос ÷ ёмкость'}},
+  ];
+  $('#metrics').innerHTML = ms.map(m=>`<div class="metric" data-st="${m.s}"><span class="k">${L(m.k)}</span><span class="v num">${m.v}<small>${m.u}</small></span><span class="s">${L(m.sub)}</span></div>`).join('');
+  // bottleneck
+  const capTxt = `${fmt(M.cap>=1000?M.cap/1000:M.cap, M.cap>=1000?1:0)} ${M.cap>=1000?'Гбит/с':'Мбит/с'}`;
+  const needTxt = `${fmt(M.active*P.demand>=1000?M.active*P.demand/1000:M.active*P.demand, M.active*P.demand>=1000?1:0)} ${M.active*P.demand>=1000?'Гбит/с':'Мбит/с'}`;
+  let bn;
+  if(M.rho<=0.8) bn = {kk:`Резерв бар. Сыйымдылық ${capTxt}, сұраныс ${needTxt}.`, ru:`Есть запас. Ёмкость ${capTxt}, спрос ${needTxt}.`};
+  else if(M.bottleneck==='bh') bn = {kk:`Тар жер: backhaul. Радио ${fmt(M.radio/1000,1)} Гбит/с бере алады, бірақ радиорелелік арна 1 Гбит/с-тан өткізбейді.`, ru:`Узкое место: backhaul. Радио может дать ${fmt(M.radio/1000,1)} Гбит/с, но радиорелейка пропускает только 1 Гбит/с.`};
+  else bn = {kk:`Тар жер: радиоарна. Сыйымдылық ${capTxt}, ал сұраныс ${needTxt}.`, ru:`Узкое место: радиоканал. Ёмкость ${capTxt}, а спрос ${needTxt}.`};
+  $('#bneck').innerHTML = `<span>${L(bn)}</span>`;
+  // apps
+  $('#apps').innerHTML = APPS.map(a=>{ const ok = a.ok(M); return `<span class="app" data-ok="${ok?1:0}"><i>${ok?'✓':'✕'}</i>${L(a.n)}</span>`; }).join('');
+  // critical
+  const cs = (M.cLat<=60 && M.cDrop<=0.01) ? 'ok' : (M.cLat<=200 && M.cDrop<=0.08) ? 'warn' : 'bad';
+  const csTxt = {ok:{kk:'Кепілді',ru:'Гарантировано'}, warn:{kk:'Ішінара',ru:'Частично'}, bad:{kk:'Кезекте тұр',ru:'Стоят в очереди'}}[cs];
+  $('#crit').innerHTML = `<span class="t"><b>${lang==='ru'?'Экстренные службы':'Шұғыл қызметтер'}</b><br><span class="muted">${lang==='ru'?'Скорая, полиция, кассы':'Жедел жәрдем, полиция, кассалар'} · <span class="num">${fmtLat(M.cLat)} ${latUnit(M.cLat)}</span>, ${lang==='ru'?'обрывы':'үзілу'} <span class="num">${fmt(M.cDrop*100, M.cDrop>0&&M.cDrop<0.1?1:0)}%</span></span></span><span class="pill ${cs}">${L(csTxt)}</span>`;
+  // HUD + legend
+  const techPill = S.tech==='g4' ? '4G LTE' : '5G NR';
+  $('#hud').innerHTML = `<span class="chip"><span class="dot" style="background:${S.tech==='g4'?'#EE9A4E':'#33C4B1'}"></span>${techPill}</span><span class="chip num">${fmt(S.people)} ${lang==='ru'?'чел.':'адам'} · ${fmt(M.active)} ${lang==='ru'?'активны':'белсенді'}</span>`;
+  $('#legend').innerHTML = `<span><i style="background:#3ddc84"></i>${lang==='ru'?'Работает':'Жақсы'}</span><span><i style="background:#f5b942"></i>${lang==='ru'?'Медленно':'Баяу'}</span><span><i style="background:#ff5a4f"></i>${lang==='ru'?'Нет связи':'Байланыс жоқ'}</span>`;
+  sceneUpdate();
+  try{ localStorage.setItem('tygyn-state', JSON.stringify(S)); }catch(e){}
+}
+
+/* ================= CAUSES ================= */
+const CAUSES = [
+  {n:{kk:'Радиоресурс шектеулі',ru:'Радиоресурс ограничен'},
+   d:{kk:'20 МГц 4G сотасында 100 ресурстық блок (PRB) бар. Оны мыңға жуық белсенді телефон бөліседі, әрқайсысына бірнеше ондаған кбит/с ғана қалады.',ru:'В соте 4G на 20 МГц 100 ресурсных блоков (PRB). Их делят почти тысяча активных телефонов, каждому остаются десятки кбит/с.'},
+   h:['cow','small','mimo','ca']},
+  {n:{kk:'Сигнализация дауылы',ru:'Сигнальный шторм'},
+   d:{kk:'Мыңдаған телефон бір мезетте қосылуға тырысады (RACH, RRC Setup). Бір сотада кездейсоқ қатынау преамбуласы 64 қана, соқтығыстар көбейеді, MME/AMF шамадан тыс жүктеледі.',ru:'Тысячи телефонов одновременно пытаются подключиться (RACH, RRC Setup). Преамбул случайного доступа в соте всего 64, растут коллизии, MME/AMF перегружаются.'},
+   h:['cow','small'], x:{kk:'RACH баптау',ru:'настройка RACH'}},
+  {n:{kk:'Интерференция және адам денесі',ru:'Интерференция и тела людей'},
+   d:{kk:'Көрші секторлар бір-біріне кедергі жасайды. Тығыз тұрған адамдар радиотолқынды сіңіреді, SINR төмендеп, спектрлік тиімділік құлайды.',ru:'Соседние секторы мешают друг другу. Плотная толпа поглощает радиоволны, SINR падает, спектральная эффективность снижается.'},
+   h:['small','mimo']},
+  {n:{kk:'Uplink асқын жүктемесі',ru:'Перегрузка uplink'},
+   d:{kk:'Концертте бәрі видео жүктейді. Телефон таратқышының қуаты аз (23 дБм), ал TDD кадрында uplink-ке уақыт аз бөлінеді.',ru:'На концерте все загружают видео. Мощность передатчика телефона мала (23 дБм), а в кадре TDD на uplink отведено мало времени.'},
+   h:['small','mimo']},
+  {n:{kk:'Жүктеме біркелкі бөлінбейді',ru:'Нагрузка распределена неравномерно'},
+   d:{kk:'Телефондар ең күшті сигналды таңдайды. Көбі бір секторға немесе бір жолаққа (мысалы, 800 МГц) жиналып, көрші соталар бос тұрады.',ru:'Телефоны выбирают самый сильный сигнал. Большинство набивается в один сектор или одну полосу (например, 800 МГц), а соседние соты простаивают.'},
+   h:['cow','small','ca'], x:{kk:'жүктемені теңестіру (MLB)',ru:'балансировка (MLB)'}},
+  {n:{kk:'Тар backhaul',ru:'Узкий backhaul'},
+   d:{kk:'Мұнара өзек желіге 1 Гбит/с радиорелелік арнамен қосылған. Радио бөлігін күшейтсе де, трафик осы жерде кептеледі.',ru:'Вышка подключена к ядру радиорелейным каналом 1 Гбит/с. Даже если усилить радиочасть, трафик застрянет здесь.'},
+   h:['fiber']},
+  {n:{kk:'Өзек желінің шектеулері',ru:'Ограничения ядра сети'},
+   d:{kk:'Сессия саны, MME/SGW (5G-де AMF/UPF) өнімділігі, DNS және CGNAT кестелері бір мезетте жүктеледі.',ru:'Число сессий, производительность MME/SGW (в 5G AMF/UPF), DNS и таблицы CGNAT нагружаются одновременно.'},
+   h:[], x:{kk:'ядроны масштабтау, MEC',ru:'масштабирование ядра, MEC'}},
+  {n:{kk:'Басымдық жоқ',ru:'Нет приоритетов'},
+   d:{kk:'Жедел жәрдем, полиция және билет терминалдары көпшілікпен бір кезекте тұрады. Шұғыл қоңырау да, төлем де өтпей қалуы мүмкін.',ru:'Скорая, полиция и билетные терминалы стоят в одной очереди со всеми. Может не пройти ни экстренный вызов, ни оплата.'},
+   h:['slice']},
+];
+const TIMELINE = [
+  {t:17, p:400, a:0.10, l:null},
+  {t:18, p:2500, a:0.15, l:{kk:'Қақпалар ашылды',ru:'Открыли ворота'}},
+  {t:19, p:8000, a:0.18, l:null},
+  {t:20, p:10000, a:0.32, l:{kk:'Концерт басталды',ru:'Начало концерта'}},
+  {t:20.75, p:10000, a:0.18, l:null},
+  {t:21.5, p:10000, a:0.38, l:{kk:'Соңғы ән',ru:'Финальная песня'}},
+  {t:22, p:9000, a:0.30, l:{kk:'Шығу, такси',ru:'Выход, такси'}, below:1},
+  {t:22.5, p:5000, a:0.2, l:null},
+  {t:23, p:1500, a:0.12, l:null},
+];
+function renderChart(){
+  const W=860,H=340,ml=70,mr=150,mt=18,mb=40;
+  const x = t => ml + (t-17)/(23-17)*(W-ml-mr);
+  const ymin=Math.log10(10), ymax=Math.log10(20000);
+  const y = v => mt + (1-(Math.log10(Math.max(v,10))-ymin)/(ymax-ymin))*(H-mt-mb);
+  const c4b = model({tech:'g4',people:10000,cow:0,small:0,mimo:0,ca:0,slice:0,fiber:0}).cap;
+  const c4a = model({tech:'g4',people:10000,cow:1,small:1,mimo:1,ca:1,slice:0,fiber:1}).cap;
+  const c5a = model({tech:'g5',people:10000,cow:1,small:1,mimo:1,ca:1,slice:0,fiber:1}).cap;
+  const pts = TIMELINE.map(d=>[x(d.t), y(d.p*d.a*P.demand)]);
+  // smooth path
+  let path = `M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i]; const cx=(x0+x1)/2; path+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+  const area = path + ` L${pts[pts.length-1][0]},${y(10)} L${pts[0][0]},${y(10)} Z`;
+  const ticks = [10,100,1000,10000];
+  const tl = v => v>=1000 ? `${v/1000} ${lang==='ru'?'Гбит/с':'Гбит/с'}` : `${v} ${lang==='ru'?'Мбит/с':'Мбит/с'}`;
+  const hours = [17,18,19,20,21,22,23];
+  const capLine = (v,color,label,dash) => `<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${color}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/><text x="${W-mr+8}" y="${y(v)+4}" fill="${color}" font-size="12" font-weight="600">${label}</text><text x="${W-mr+8}" y="${y(v)+19}" fill="var(--faint)" font-size="11">${tl(Math.round(v))}</text>`;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L(UI.chartTitle)}">
+    <g font-family="var(--f-body)">
+    ${ticks.map(v=>`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" fill="var(--faint)" font-size="11">${fmt(v)}</text>`).join('')}
+    ${hours.map(h=>`<text x="${x(h)}" y="${H-mb+20}" text-anchor="middle" fill="var(--faint)" font-size="11">${h}:00</text>`).join('')}
+    <text x="${ml-8}" y="${mt-4}" text-anchor="end" fill="var(--faint)" font-size="10">Мбит/с</text>
+    <path d="${area}" fill="var(--bad)" opacity="0.10"/>
+    <path d="${path}" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+    ${capLine(c4b,'var(--g4)', lang==='ru'?'4G сейчас':'4G қазір', true)}
+    ${capLine(c4a,'var(--g4)', lang==='ru'?'4G + все меры':'4G + барлық шара', false)}
+    ${capLine(c5a,'var(--g5)', lang==='ru'?'5G + все меры':'5G + барлық шара', false)}
+    ${TIMELINE.filter(d=>d.l).map(d=>`<circle cx="${x(d.t)}" cy="${y(d.p*d.a*P.demand)}" r="4" fill="var(--surface)" stroke="var(--bad)" stroke-width="2"/><text x="${x(d.t)+(d.below?14:0)}" y="${y(d.p*d.a*P.demand)+(d.below?22:-11)}" text-anchor="${d.below?'start':'middle'}" fill="var(--ink)" font-size="11.5" font-weight="600">${L(d.l)}</text>`).join('')}
+    </g></svg>`;
+  $('#chart').innerHTML = svg;
+  $('#chartLegend').innerHTML = `<span><i style="background:var(--bad)"></i>${lang==='ru'?'Спрос (люди × доля активных × 1 Мбит/с)':'Сұраныс (адам × белсенді үлес × 1 Мбит/с)'}</span><span><i style="background:var(--g4)"></i>${lang==='ru'?'Ёмкость 4G':'4G сыйымдылығы'}</span><span><i style="background:var(--g5)"></i>${lang==='ru'?'Ёмкость 5G':'5G сыйымдылығы'}</span>`;
+}
+function renderCauses(){
+  renderChart();
+  const sn = id => L(SOLS.find(s=>s.id===id).n);
+  $('#causes').innerHTML = CAUSES.map((c,i)=>`
+    <article class="card cause">
+      <h3><span class="idx num">${String(i+1).padStart(2,'0')}</span>${L(c.n)}</h3>
+      <p>${L(c.d)}</p>
+      <div class="helps">${lang==='ru'?'Помогает:':'Көмектеседі:'} ${c.h.map(id=>`<a href="#sim" data-on="${id}">${sn(id)}</a>`).join('')}${c.x?`<span class="t">${L(c.x)}</span>`:''}</div>
+    </article>`).join('');
+}
+
+/* ================= COMPARE ================= */
+const CMP = [
+  {n:{kk:'Қосымша базалық станциялар',ru:'Доп. базовые станции'},
+   a:{kk:'Мобильді eNodeB (COW). Көрші соталармен X2 арқылы байланысады, интерференцияны ICIC/eICIC азайтады.',ru:'Мобильные eNodeB (COW). Связь с соседями по X2, интерференцию снижает ICIC/eICIC.'},
+   b:{kk:'Мобильді gNodeB. NSA режимінде LTE «якорь» керек, SA режимінде дербес жұмыс істейді. Көршілермен Xn интерфейсі.',ru:'Мобильные gNodeB. В режиме NSA нужен LTE-«якорь», в SA работает самостоятельно. С соседями интерфейс Xn.'}, la:'ok', lb:'ok'},
+  {n:{kk:'Шағын соталар',ru:'Малые соты'},
+   a:{kk:'Пико және фемтосоталар, HetNet. Макросотамен бір жиілікте болса, ABS (eICIC) арқылы кедергі басқарылады.',ru:'Пико- и фемтосоты, HetNet. На одной частоте с макросотой помехами управляют через ABS (eICIC).'},
+   b:{kk:'Тығыз n78 шағын соталары, болашақта mmWave (26 ГГц, 400 МГц-ке дейін). IAB: backhaul-ды радио арқылы беру мүмкіндігі.',ru:'Плотные малые соты n78, в перспективе mmWave (26 ГГц, до 400 МГц). IAB: backhaul по радио.'}, la:'ok', lb:'ok'},
+  {n:{kk:'MIMO',ru:'MIMO'},
+   a:{kk:'Әдетте 2×2 немесе 4×4. Бір пайдаланушыға бірнеше ағын (SU-MIMO), MU-MIMO мүмкіндігі шектеулі.',ru:'Обычно 2×2 или 4×4. Несколько потоков одному абоненту (SU-MIMO), MU-MIMO ограничен.'},
+   b:{kk:'Massive MIMO 32T32R / 64T64R. Сәулені қалыптастыру (beamforming): бір мезгілде бірнеше пайдаланушыға бөлек сәуле (MU-MIMO).',ru:'Massive MIMO 32T32R / 64T64R. Формирование луча (beamforming): отдельный луч нескольким абонентам одновременно (MU-MIMO).'}, la:'part', lb:'ok'},
+  {n:{kk:'Жиіліктерді агрегациялау',ru:'Агрегация частот'},
+   a:{kk:'LTE-Advanced: 5 тасымалдаушыға дейін, әрқайсысы 20 МГц-ке дейін (100 МГц). Қазақстанда әдетте B3, B7, B20.',ru:'LTE-Advanced: до 5 несущих по 20 МГц (до 100 МГц). В Казахстане обычно B3, B7, B20.'},
+   b:{kk:'NR: 16 тасымалдаушыға дейін, бір тасымалдаушы FR1-де 100 МГц, FR2-де 400 МГц. EN-DC: LTE мен NR қатар.',ru:'NR: до 16 несущих, одна несущая до 100 МГц в FR1 и до 400 МГц в FR2. EN-DC: LTE и NR одновременно.'}, la:'ok', lb:'ok'},
+  {n:{kk:'Network Slicing',ru:'Network Slicing'},
+   a:{kk:'Нақты кесу жоқ. Тек QoS басымдығы: QCI (1–9) және ARP, ішінара DECOR (бөлек ядро). Радио ресурстары оқшауланбайды.',ru:'Настоящей нарезки нет. Только приоритеты QoS: QCI (1–9) и ARP, частично DECOR (выделенное ядро). Радиоресурсы не изолируются.'},
+   b:{kk:'Стандартта бар (5G SA ядросы керек). S-NSSAI: eMBB, URLLC, mMTC слайстары, ресурстар оқшауланады және кепілденеді.',ru:'Заложен в стандарт (нужно ядро 5G SA). S-NSSAI: слайсы eMBB, URLLC, mMTC, ресурсы изолированы и гарантированы.'}, la:'part', lb:'ok'},
+  {n:{kk:'Кідіріс',ru:'Задержка'},
+   a:{kk:'Іс жүзінде 30–50 мс. Кадр 1 мс, қысқарту мүмкіндігі аз.',ru:'На практике 30–50 мс. Кадр 1 мс, мало способов сократить.'},
+   b:{kk:'eMBB-де шамамен 10 мс, URLLC мақсаты 1 мс. Икемді нумерология, mini-slot, MEC.',ru:'В eMBB около 10 мс, цель URLLC 1 мс. Гибкая нумерология, mini-slot, MEC.'}, la:'part', lb:'ok'},
+  {n:{kk:'Құрылғылар тығыздығы',ru:'Плотность устройств'},
+   a:{kk:'Шамамен 100 000 құрылғы / км².',ru:'Около 100 000 устройств / км².'},
+   b:{kk:'IMT-2020 талабы: 1 000 000 құрылғы / км².',ru:'Требование IMT-2020: 1 000 000 устройств / км².'}, la:'part', lb:'ok'},
+];
+function renderCompare(){
+  const lv = v => v==='ok' ? `<span class="pill ok lvl">${lang==='ru'?'Полностью':'Толық'}</span>` : `<span class="pill warn lvl">${lang==='ru'?'Частично':'Ішінара'}</span>`;
+  $('#cmpTable').innerHTML = `<thead><tr><th>${lang==='ru'?'Мера':'Шара'}</th><th class="c4">4G LTE</th><th class="c5">5G NR</th></tr></thead><tbody>${CMP.map(r=>`<tr><td>${L(r.n)}</td><td>${lv(r.la)}<br>${L(r.a)}</td><td>${lv(r.lb)}<br>${L(r.b)}</td></tr>`).join('')}</tbody>`;
+  const off = {cow:0,small:0,mimo:0,ca:0,slice:0,fiber:0}, on = {cow:1,small:1,mimo:1,ca:1,slice:1,fiber:1};
+  const R = [
+    {t:'g4', n:{kk:'Бастапқы',ru:'Исходно'}, m:model({tech:'g4',people:10000,...off})},
+    {t:'g4', n:{kk:'Барлық шара',ru:'Все меры'}, m:model({tech:'g4',people:10000,...on})},
+    {t:'g5', n:{kk:'Бастапқы',ru:'Исходно'}, m:model({tech:'g5',people:10000,...off})},
+    {t:'g5', n:{kk:'Барлық шара',ru:'Все меры'}, m:model({tech:'g5',people:10000,...on})},
+  ];
+  const maxS = 6;
+  $('#results').innerHTML = R.map(r=>{
+    const c = r.t==='g4' ? 'var(--g4)' : 'var(--g5)';
+    const rows = [
+      {k:{kk:'Жылдамдық',ru:'Скорость'}, v:`${fmtSpeed(r.m.speed)} Мбит/с`, w:Math.min(1,r.m.speed/maxS), col:c},
+      {k:{kk:'Кідіріс',ru:'Задержка'}, v:`${fmtLat(r.m.lat)} ${latUnit(r.m.lat)}`, w:Math.min(1,Math.log10(r.m.lat)/Math.log10(2000)), col:`var(--${st.lat(r.m.lat)})`},
+      {k:{kk:'Үзілу',ru:'Обрывы'}, v:`${fmt(r.m.drops*100,0)}%`, w:Math.min(1,r.m.drops/0.4), col:`var(--${st.drops(r.m.drops)})`},
+      {k:{kk:'Жүктеме',ru:'Загрузка'}, v:`${fmt(r.m.rho*100,0)}%`, w:Math.min(1,r.m.rho/2), col:`var(--${st.load(r.m.rho)})`},
+    ];
+    return `<div class="card res"><h3><span class="pill ${r.t}">${r.t==='g4'?'4G':'5G'}</span>${L(r.n)}</h3>${rows.map(x=>`<div class="row"><span class="k"><span>${L(x.k)}</span><b class="num">${x.v}</b></span><span class="bar"><i style="width:${Math.max(2,x.w*100)}%;background:${x.col}"></i></span></div>`).join('')}</div>`;
+  }).join('');
+}
+
+/* ================= PLAN ================= */
+const PHASES = [
+  {w:{kk:'30 күн бұрын',ru:'За 30 дней'}, n:{kk:'Дайындық',ru:'Подготовка'}, i:[
+    {kk:'Трафикті болжау: 10 000 × 20% × 1 Мбит/с ≈ 2 Гбит/с, пикте 4 Гбит/с-қа дейін.',ru:'Прогноз трафика: 10 000 × 20% × 1 Мбит/с ≈ 2 Гбит/с, в пик до 4 Гбит/с.'},
+    {kk:'Стадионда өлшеу жүргізу (drive test), әлсіз аймақтарды картаға түсіру.',ru:'Провести замеры на стадионе (drive test), нанести слабые зоны на карту.'},
+    {kk:'Ұйымдастырушымен келісу: COW орны, шатырдағы шағын соталар, электр қуаты.',ru:'Согласовать с организатором: место для COW, малые соты на козырьке, питание.'},
+    {kk:'10 Гбит/с оптикалық backhaul тарту, радиорелелік арнаны резервке қалдыру.',ru:'Проложить оптический backhaul 10 Гбит/с, радиорелейку оставить резервом.'},
+  ]},
+  {w:{kk:'1–2 күн бұрын',ru:'За 1–2 дня'}, n:{kk:'Іске қосу',ru:'Запуск'}, i:[
+    {kk:'2 COW (6 сектор) және 12 шағын сотаны орнатып, тестілеу.',ru:'Установить и протестировать 2 COW (6 секторов) и 12 малых сот.'},
+    {kk:'CA қосу (4G: B3+B7+B20, 5G: n78+FDD), MIMO 4×4 және Massive MIMO.',ru:'Включить CA (4G: B3+B7+B20, 5G: n78+FDD), MIMO 4×4 и Massive MIMO.'},
+    {kk:'Параметрлерді баптау: жүктемені теңестіру (MLB), RACH және paging, access class barring, inactivity timer-ді қысқарту.',ru:'Настроить параметры: балансировка (MLB), RACH и paging, access class barring, укоротить inactivity timer.'},
+    {kk:'5G SA слайстары: шұғыл қызметтер (URLLC), касса мен ұйымдастырушылар, көпшілік (eMBB).',ru:'Слайсы 5G SA: экстренные службы (URLLC), кассы и организаторы, массовый трафик (eMBB).'},
+  ]},
+  {w:{kk:'Іс-шара кезінде',ru:'Во время'}, n:{kk:'Бақылау',ru:'Мониторинг'}, i:[
+    {kk:'NOC тәулік бойы бақылайды: PRB жүктемесі, RRC сәтсіздіктері, кідіріс.',ru:'NOC следит круглосуточно: загрузка PRB, отказы RRC, задержка.'},
+    {kk:'Пиктерде (концерт басы, соңғы ән, шығу) параметрлерді жедел өзгерту.',ru:'В пики (начало, финальная песня, выход) оперативно менять параметры.'},
+    {kk:'Стадион Wi-Fi 6 желісіне трафиктің бір бөлігін бағыттау.',ru:'Часть трафика уводить в Wi-Fi 6 стадиона.'},
+  ]},
+  {w:{kk:'Кейін',ru:'После'}, n:{kk:'Талдау',ru:'Анализ'}, i:[
+    {kk:'KPI талдауы мен есеп: қай шара қанша пайда берді.',ru:'Анализ KPI и отчёт: сколько дала каждая мера.'},
+    {kk:'Стадионда тұрақты шағын соталар мен 5G SA орнату туралы шешім.',ru:'Решение о постоянных малых сотах и 5G SA на стадионе.'},
+  ]},
+];
+const MEAS = [
+  {n:{kk:'Оптикалық backhaul',ru:'Оптический backhaul'}, e:{kk:'1 → 10 Гбит/с, тар жерді жояды',ru:'1 → 10 Гбит/с, убирает узкое место'}, c:2, t:{kk:'1–3 апта',ru:'1–3 недели'}},
+  {n:{kk:'COW × 2',ru:'COW × 2'}, e:{kk:'Сота саны 3 → 9',ru:'Сот 3 → 9'}, c:2, t:{kk:'1–2 күн',ru:'1–2 дня'}},
+  {n:{kk:'Шағын соталар × 12',ru:'Малые соты × 12'}, e:{kk:'Пайдаланушылардың 55%-ын алады',ru:'Забирают 55% абонентов'}, c:3, t:{kk:'2–4 апта',ru:'2–4 недели'}},
+  {n:{kk:'MIMO 4×4 / Massive MIMO',ru:'MIMO 4×4 / Massive MIMO'}, e:{kk:'Сыйымдылық ×1,5 (4G), ×2,5 (5G)',ru:'Ёмкость ×1,5 (4G), ×2,5 (5G)'}, c:3, t:{kk:'2–4 апта',ru:'2–4 недели'}},
+  {n:{kk:'Жиіліктерді агрегациялау',ru:'Агрегация частот'}, e:{kk:'Жолақ 20 → 50 МГц (4G), 100 → 140 МГц (5G)',ru:'Полоса 20 → 50 МГц (4G), 100 → 140 МГц (5G)'}, c:1, t:{kk:'1–2 күн',ru:'1–2 дня'}},
+  {n:{kk:'Network Slicing',ru:'Network Slicing'}, e:{kk:'Шұғыл қызметтерге кепілді ресурс',ru:'Гарантированный ресурс экстренным службам'}, c:1, t:{kk:'1 апта (5G SA болса)',ru:'1 неделя (при 5G SA)'}},
+  {n:{kk:'Параметрлерді баптау',ru:'Настройка параметров'}, e:{kk:'Сигнализацияны азайтады, жүктемені теңестіреді',ru:'Снижает сигнализацию, выравнивает нагрузку'}, c:1, t:{kk:'1 күн',ru:'1 день'}},
+];
+function renderPlan(){
+  $('#phases').innerHTML = PHASES.map(p=>`<article class="card phase"><span class="when">${L(p.w)}</span><h3>${L(p.n)}</h3><ul>${p.i.map(x=>`<li>${L(x)}</li>`).join('')}</ul></article>`).join('');
+  const cost = c => `<span class="cost" aria-label="${c}/3">${[1,2,3].map(i=>`<i class="${i<=c?'on':''}"></i>`).join('')}</span>`;
+  $('#measTable').innerHTML = `<thead><tr><th>${lang==='ru'?'Мера':'Шара'}</th><th>${lang==='ru'?'Эффект':'Әсері'}</th><th>${lang==='ru'?'Стоимость':'Құны'}</th><th>${lang==='ru'?'Срок запуска':'Іске қосу мерзімі'}</th></tr></thead><tbody>${MEAS.map(m=>`<tr><td>${L(m.n)}</td><td>${L(m.e)}</td><td>${cost(m.c)}</td><td>${L(m.t)}</td></tr>`).join('')}</tbody>`;
+  const K = [
+    {v:'≥ 1 Мбит/с', k:{kk:'бір белсенді адамға жылдамдық',ru:'скорость на активного абонента'}},
+    {v:'≤ 50 мс', k:{kk:'кідіріс (4G-де ≤ 100 мс)',ru:'задержка (в 4G ≤ 100 мс)'}},
+    {v:'≤ 1%', k:{kk:'байланыс үзілуі',ru:'обрывы связи'}},
+    {v:'100%', k:{kk:'шұғыл қызметтер қолжетімділігі',ru:'доступность экстренных служб'}},
+  ];
+  $('#kpis').innerHTML = K.map(k=>`<div class="card kpi"><span class="v num">${k.v}</span><span class="k">${L(k.k)}</span></div>`).join('');
+  const SUM = {
+    kk:['Бір шара жеткіліксіз, бірнеше шара бірге қолданылады.','Алдымен backhaul-ды оптикаға ауыстырып, COW әкелу керек: бұл тез әрі салыстырмалы түрде арзан.','Содан кейін шағын соталар, жиіліктерді агрегациялау және MIMO сыйымдылықты бірнеше есе арттырады.','5G SA бар болса, шұғыл қызметтерге бөлек слайс міндетті түрде беріледі. 4G-де QCI/ARP басымдығын баптау қажет.','10 000 адамға 4G барлық шарамен шегіне жетеді, сондықтан стадионды 5G-мен қамтуды ұсынамыз.'],
+    ru:['Одной меры недостаточно, нужна их комбинация.','Сначала перевести backhaul на оптику и привезти COW: это быстро и относительно дёшево.','Затем малые соты, агрегация частот и MIMO кратно увеличивают ёмкость.','При наличии 5G SA экстренным службам обязательно выделяется отдельный слайс. В 4G нужно настроить приоритеты QCI/ARP.','Для 10 000 человек 4G со всеми мерами работает на пределе, поэтому рекомендуем покрыть стадион 5G.'],
+  };
+  $('#summary').innerHTML = `<h2>${lang==='ru'?'Итог для оператора':'Операторға қорытынды'}</h2><ol>${SUM[lang].map(x=>`<li>${x}</li>`).join('')}</ol>`;
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', e=>{
+  const lb = e.target.closest('.lang button'); if(lb){ lang = lb.dataset.lang; try{localStorage.setItem('tygyn-lang',lang);}catch(_){} renderStatic(); return; }
+  const tb = e.target.closest('#tech button'); if(tb){ S.tech = tb.dataset.v; update(); return; }
+  const sb = e.target.closest('#scen button'); if(sb){ const sc = SCEN.find(x=>x.id===sb.dataset.s); Object.assign(S, sc.set); update(); return; }
+  const on = e.target.closest('[data-on]'); if(on){ S[on.dataset.on]=1; if(S.people<5000) S.people=10000; update(); }
+});
+document.addEventListener('change', e=>{
+  if(e.target.matches('.sw input')){ S[e.target.dataset.k] = e.target.checked ? 1 : 0; update(); }
+});
+document.getElementById('people').addEventListener('input', e=>{ S.people = +e.target.value; update(); });
+window.addEventListener('hashchange', showView);
+
+/* ================= 3D SCENE ================= */
+let R = null; // scene refs
+const REC = /[?&]rec\b/.test(location.search); // recording mode for the demo video
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){ let s = seed>>>0; return ()=>{ s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }
+const SX = 1.35; // stadium ellipse stretch
+const MAXP = 5000; // instances (1 = 4 people)
+
+function initScene(){
+  if(!window.THREE) return;
+  const canvas = document.getElementById('scene');
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer: REC}); }catch(e){ return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const sky = document.createElement('canvas'); sky.width=4; sky.height=256;
+  const sg = sky.getContext('2d'); const gr = sg.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#0b1129'); gr.addColorStop(.5,'#232a55'); gr.addColorStop(.78,'#5d3f6c'); gr.addColorStop(1,'#c9795d');
+  sg.fillStyle=gr; sg.fillRect(0,0,4,256);
+  scene.background = new THREE.CanvasTexture(sky);
+  scene.fog = new THREE.Fog(0x2a2c55, 150, 330);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 700);
+
+  scene.add(new THREE.HemisphereLight(0xaab6ff, 0x30263a, 0.75));
+  const sun = new THREE.DirectionalLight(0xffd6b8, 0.75);
+  sun.position.set(-70, 90, 50); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera, {left:-90,right:90,top:90,bottom:-90,near:10,far:260});
+  scene.add(sun);
+  const stageLight = new THREE.PointLight(0xff4fd8, 1.1, 60, 2); stageLight.position.set(14, 10, 0); scene.add(stageLight);
+
+  const mat = (c, o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.85, metalness:.05}, o));
+  // ground
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 72), mat(0x2b3040));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(40, 72), mat(0x3a3f50));
+  plaza.rotation.x = -Math.PI/2; plaza.position.y = 0.02; plaza.scale.x = SX; plaza.receiveShadow = true; scene.add(plaza);
+
+  // city skyline
+  const r0 = rng(7);
+  const bGeo = new THREE.BoxGeometry(1,1,1); bGeo.translate(0,.5,0);
+  const bMat = mat(0x262b3d, {emissive:0x1a1d33, emissiveIntensity:.6});
+  const city = new THREE.InstancedMesh(bGeo, bMat, 140);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3();
+  for(let i=0;i<140;i++){
+    const a = r0()*Math.PI*2, d = 95 + r0()*110;
+    const h = 6 + Math.pow(r0(),2)*45;
+    v3.set(Math.cos(a)*d, 0, Math.sin(a)*d); q.setFromAxisAngle(new THREE.Vector3(0,1,0), r0()*3);
+    sc.set(6+r0()*10, h, 6+r0()*10); m4.compose(v3,q,sc); city.setMatrixAt(i,m4);
+  }
+  city.receiveShadow = true; scene.add(city);
+  // windows: emissive points
+  const winPos = [];
+  for(let i=0;i<900;i++){ const a=r0()*Math.PI*2, d=95+r0()*110; winPos.push(Math.cos(a)*d, 2+r0()*30, Math.sin(a)*d); }
+  const winGeo = new THREE.BufferGeometry(); winGeo.setAttribute('position', new THREE.Float32BufferAttribute(winPos,3));
+  scene.add(new THREE.Points(winGeo, new THREE.PointsMaterial({color:0xffd59a, size:.7, transparent:true, opacity:.7})));
+  // trees
+  const tGeo = new THREE.ConeGeometry(1.6, 4.2, 7); tGeo.translate(0,3.2,0);
+  const trees = new THREE.InstancedMesh(tGeo, mat(0x1f4a3a), 120);
+  for(let i=0;i<120;i++){ const a=r0()*Math.PI*2, d=48+r0()*40; v3.set(Math.cos(a)*d*1.1,0,Math.sin(a)*d); q.identity(); const s=.7+r0()*.7; sc.set(s,s,s); m4.compose(v3,q,sc); trees.setMatrixAt(i,m4); }
+  trees.castShadow = true; scene.add(trees);
+
+  // stadium
+  const V2 = (a,b)=>new THREE.Vector2(a,b);
+  const stands = new THREE.Mesh(new THREE.LatheGeometry([V2(14,0),V2(14.2,1),V2(23,6.6),V2(23.6,6.6)], 120), mat(0x394159, {side:THREE.DoubleSide}));
+  stands.scale.x = SX; stands.receiveShadow = true; stands.castShadow = true; scene.add(stands);
+  const shell = new THREE.Mesh(new THREE.LatheGeometry([V2(23.6,6.6),V2(24.8,7.6),V2(25.2,7.2),V2(25.4,0)], 120), mat(0xa8b0c2, {side:THREE.DoubleSide}));
+  shell.scale.x = SX; shell.castShadow = true; shell.receiveShadow = true; scene.add(shell);
+  const canopy = new THREE.Mesh(new THREE.LatheGeometry([V2(19.5,10.6),V2(25.2,9.3)], 120, Math.PI/2+0.62, Math.PI*2-1.24), mat(0xe9edf5, {side:THREE.DoubleSide, roughness:.6}));
+  canopy.scale.x = SX; canopy.castShadow = true; scene.add(canopy);
+  // canopy supports
+  const supGeo = new THREE.CylinderGeometry(.18,.18,1.8,6);
+  for(let i=0;i<28;i++){ const a = Math.PI/2+0.62 + (Math.PI*2-1.24)*i/27; const p = new THREE.Mesh(supGeo, mat(0xcfd5e2)); p.position.set(Math.sin(a)*25*SX, 8.4, Math.cos(a)*25); scene.add(p); }
+  // field + track
+  const track = new THREE.Mesh(new THREE.CircleGeometry(14.05, 96), mat(0x8a4b3d)); track.rotation.x=-Math.PI/2; track.position.y=.04; track.scale.x=SX; scene.add(track);
+  const field = new THREE.Mesh(new THREE.CircleGeometry(12.4, 96), mat(0x2f6d3f)); field.rotation.x=-Math.PI/2; field.position.y=.06; field.scale.x=SX; field.receiveShadow=true; scene.add(field);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.9,3.1,48), new THREE.MeshBasicMaterial({color:0xdfe8df})); ring.rotation.x=-Math.PI/2; ring.position.set(-4,.08,0); scene.add(ring);
+  const lineM = new THREE.MeshBasicMaterial({color:0xdfe8df});
+  const half = new THREE.Mesh(new THREE.PlaneGeometry(.18, 17), lineM); half.rotation.x=-Math.PI/2; half.position.set(-4,.08,0); scene.add(half);
+  // stage
+  const stage = new THREE.Group(); stage.position.set(14.5,0,0); scene.add(stage);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.5,1.6,13), mat(0x15171f)); deck.position.y=.8; deck.castShadow=true; deck.receiveShadow=true; stage.add(deck);
+  const scrC = document.createElement('canvas'); scrC.width=256; scrC.height=128; const scx = scrC.getContext('2d');
+  const scrTex = new THREE.CanvasTexture(scrC);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(12,6), new THREE.MeshBasicMaterial({map:scrTex}));
+  screen.position.set(2.2,5.2,0); screen.rotation.y=-Math.PI/2; stage.add(screen);
+  const trussM = mat(0x8d93a3, {metalness:.5, roughness:.4});
+  [-6.6,6.6].forEach(z=>{ const t=new THREE.Mesh(new THREE.BoxGeometry(.4,9,.4), trussM); t.position.set(1.5,4.5,z); t.castShadow=true; stage.add(t); });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(.4,.4,13.6), trussM); top.position.set(1.5,9,0); stage.add(top);
+  // stage light beams
+  const beams = [];
+  const beamGeo = new THREE.ConeGeometry(2.2, 16, 20, 1, true); beamGeo.translate(0,-8,0);
+  [0xff4fd8, 0x4fd2ff, 0xffe14f, 0x8a6bff].forEach((c,i)=>{
+    const b = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:.10, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
+    b.position.set(15.5, 9, -5 + i*3.4); scene.add(b); beams.push(b);
+  });
+
+  // crowd positions (seeded)
+  const rc = rng(42);
+  const crowd = []; // {x,y,z, r, az}
+  while(crowd.length < MAXP){
+    if(rc() < 0.72){
+      const az = rc()*Math.PI*2; // azimuth around stadium centre, 0 = +x (stage)
+      if(Math.abs(Math.atan2(Math.sin(az),Math.cos(az))) < 0.62) continue;
+      const t = rc();
+      const r = 14.6 + t*8.0;
+      const y = 1.05 + t*5.35;
+      crowd.push({x:Math.cos(az)*r*SX, y, z:Math.sin(az)*r, r:rc()});
+    } else {
+      const x = -6 + rc()*18, z = -10 + rc()*20;
+      if((x/(12.2*SX))**2 + (z/12.2)**2 > 1 || x>11.8) continue;
+      crowd.push({x, y:.06, z, r:rc()});
+    }
+  }
+  crowd.forEach(p=>{ p.az = Math.atan2(p.z, p.x/SX); });
+  const pGeo = new THREE.BoxGeometry(.42,.85,.42); pGeo.translate(0,.43,0);
+  const people = new THREE.InstancedMesh(pGeo, new THREE.MeshLambertMaterial({color:0xffffff}), MAXP);
+  const col = new THREE.Color();
+  crowd.forEach((p,i)=>{ v3.set(p.x,p.y,p.z); q.identity(); sc.set(1,1,1); m4.compose(v3,q,sc); people.setMatrixAt(i,m4); people.setColorAt(i, col.set(0x3ddc84)); });
+  people.castShadow = true; scene.add(people);
+
+  // macro tower
+  const tower = new THREE.Group(); tower.position.set(-44,0,-30); scene.add(tower);
+  const segs = 6;
+  for(let i=0;i<segs;i++){
+    const h = 5.2, rb = 2.3 - i*.3, rt = 2.3-(i+1)*.3;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 4, 1, true), new THREE.MeshStandardMaterial({color: i%2? 0xf2f2f2 : 0xd8322a, wireframe:true}));
+    m.position.y = h/2 + i*h; m.rotation.y = Math.PI/4; tower.add(m);
+  }
+  const tCore = new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,31,6), mat(0x9aa0ad)); tCore.position.y=15.5; tower.add(tCore);
+  const panelGeo = new THREE.BoxGeometry(.5,2.4,.9);
+  const towerTop = new THREE.Vector3(-44, 29, -30);
+  for(let i=0;i<3;i++){ const a = i*Math.PI*2/3 + .5; const p = new THREE.Mesh(panelGeo, mat(0xf4f5f7)); p.position.set(Math.cos(a)*1.1, 29, Math.sin(a)*1.1); p.rotation.y = -a; tower.add(p); }
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(.35,10,8), new THREE.MeshBasicMaterial({color:0xff3b30})); beacon.position.y = 31.4; tower.add(beacon);
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(1,.2,.5,16), mat(0xe8eaee)); dish.rotation.z = Math.PI/2; dish.position.set(-1.2,24,0); tower.add(dish);
+
+  // core building
+  const core = new THREE.Group(); core.position.set(-82,0,6); scene.add(core);
+  const cb = new THREE.Mesh(new THREE.BoxGeometry(12,9,10), mat(0x4a5266)); cb.position.y=4.5; cb.castShadow=true; core.add(cb);
+  const cbw = new THREE.Mesh(new THREE.BoxGeometry(12.1,1,10.1), new THREE.MeshBasicMaterial({color:0x7fd8ff})); cbw.position.y=6.5; core.add(cbw);
+  const dish2 = new THREE.Mesh(new THREE.CylinderGeometry(1,.2,.5,16), mat(0xe8eaee)); dish2.rotation.z=-Math.PI/2; dish2.position.set(5,10,0); core.add(dish2);
+  // backhaul: microwave dashed + fiber
+  const mwGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-45.2,24,-30), new THREE.Vector3(-77,10,6)]);
+  const mwMat = new THREE.LineDashedMaterial({color:0x9fc4ff, dashSize:1.2, gapSize:.9, transparent:true, opacity:.9});
+  const mw = new THREE.Line(mwGeo, mwMat); mw.computeLineDistances(); scene.add(mw);
+  const fiberCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-76,.25,6), new THREE.Vector3(-60,.25,-6), new THREE.Vector3(-46,.25,-28), new THREE.Vector3(-30,.25,-34), new THREE.Vector3(0,.25,-36), new THREE.Vector3(30,.25,-30)]);
+  const fiberMat = new THREE.MeshBasicMaterial({color:0xffa53d, transparent:true, opacity:.95});
+  const fiber = new THREE.Mesh(new THREE.TubeGeometry(fiberCurve, 80, .28, 6, false), fiberMat); scene.add(fiber);
+
+  // COW trucks
+  function makeCow(x,z,rot){
+    const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y = rot; scene.add(g);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(6,2.6,2.4), mat(0xf1f2f5)); body.position.y=1.7; body.castShadow=true; g.add(body);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8,2,2.3), mat(0xe0a12a)); cab.position.set(3.9,1.4,0); cab.castShadow=true; g.add(cab);
+    const mast = new THREE.Group(); mast.position.set(-1.5,3,0); g.add(mast);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,14,8), mat(0xb7bcc8)); pole.position.y=7; mast.add(pole);
+    for(let i=0;i<3;i++){ const a=i*Math.PI*2/3; const p=new THREE.Mesh(new THREE.BoxGeometry(.4,1.8,.7), mat(0xf4f5f7)); p.position.set(Math.cos(a)*.6,13.4,Math.sin(a)*.6); p.rotation.y=-a; mast.add(p); }
+    g.visible = false; g.userData = {mast, k:0};
+    return g;
+  }
+  const cows = [makeCow(30,34,.5), makeCow(-26,37,-.4)];
+  const cowTops = [new THREE.Vector3(), new THREE.Vector3()];
+
+  // small cells on canopy
+  const smalls = []; const smallPos = [];
+  for(let i=0;i<12;i++){
+    const a = Math.PI/2+0.75 + (Math.PI*2-1.5)*i/11;
+    const p = new THREE.Vector3(Math.sin(a)*24.6*SX, 9.3, Math.cos(a)*24.6);
+    smallPos.push(p);
+    const g = new THREE.Group(); g.position.copy(p); scene.add(g);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.9), mat(0xffffff, {emissive:0x5fd0ff, emissiveIntensity:.35})); g.add(box);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(.18,8,6), new THREE.MeshBasicMaterial({color:0x5fd0ff})); led.position.y=.6; g.add(led);
+    g.scale.setScalar(.001); g.visible=false; g.userData={k:0}; smalls.push(g);
+  }
+
+  // emergency vehicles
+  function vehicle(x,z,rot,c1,c2){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(4,1.8,1.9), mat(c1)); b.position.y=1.2; b.castShadow=true; g.add(b);
+    const s=new THREE.Mesh(new THREE.BoxGeometry(4.02,.35,1.92), mat(c2)); s.position.y=1.1; g.add(s);
+    const l=new THREE.Mesh(new THREE.BoxGeometry(.6,.3,1), new THREE.MeshBasicMaterial({color:c2})); l.position.set(.8,2.25,0); g.add(l); g.userData.light=l; return g; }
+  const amb = vehicle(-6, 40, .1, 0xf6f6f6, 0xd8322a);
+  const pol = vehicle(9, 40.5, -.1, 0xf6f6f6, 0x2f6bff);
+  const critTargets = [new THREE.Vector3(-6,2.3,40), new THREE.Vector3(9,2.3,40.5)];
+
+  // beams (cell coverage)
+  const coneGeo = new THREE.CylinderGeometry(.15, 1, 1, 18, 1, true); coneGeo.translate(0,-.5,0);
+  const beamPool = [];
+  function beamMesh(){ const m = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({color:0x3ddc84, transparent:true, opacity:.13, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide})); m.visible=false; scene.add(m); beamPool.push(m); return m; }
+  for(let i=0;i<120;i++) beamMesh();
+  const up = new THREE.Vector3(0,1,0);
+  function placeBeam(m, from, to, radius, color, op){
+    const dir = new THREE.Vector3().subVectors(to, from); const len = dir.length();
+    m.position.copy(from);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0), dir.normalize());
+    m.scale.set(radius, len, radius);
+    m.material.color.setHex(color); m.material.opacity = op; m.visible = true;
+  }
+  // critical slice lane
+  const laneMat = new THREE.MeshBasicMaterial({color:0x4f8bff, transparent:true, opacity:.0});
+  const lanes = critTargets.map(t=>{ const c = new THREE.QuadraticBezierCurve3(towerTop.clone(), new THREE.Vector3((towerTop.x+t.x)/2, 34, (towerTop.z+t.z)/2), t); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 40, .22, 6, false), laneMat); scene.add(m); return c; });
+
+  // packets
+  const NPK = 320;
+  const pkGeo = new THREE.SphereGeometry(.3, 8, 6);
+  const pk = new THREE.InstancedMesh(pkGeo, new THREE.MeshBasicMaterial({color:0xffffff}), NPK);
+  pk.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const packets = []; for(let i=0;i<NPK;i++){ packets.push({alive:false}); pk.setColorAt(i, col.set(0xffffff)); m4.makeScale(0,0,0); pk.setMatrixAt(i,m4); }
+  scene.add(pk);
+
+  // labels
+  const labelsEl = document.getElementById('labels');
+  const LB = {};
+  function label(id, pos){ const d=document.createElement('div'); d.className='lbl'; labelsEl.appendChild(d); LB[id]={el:d,pos}; }
+  label('tower', new THREE.Vector3(-44, 33.5, -30));
+  label('cow', new THREE.Vector3(30, 19, 34));
+  label('small', smallPos[5].clone().add(new THREE.Vector3(0,2.2,0)));
+  label('stage', new THREE.Vector3(16, 11.5, 0));
+  label('core', new THREE.Vector3(-82, 12, 6));
+  label('bh', new THREE.Vector3(-62, 6, -12));
+  label('crit', new THREE.Vector3(1.5, 5, 40.5));
+
+  R = {renderer, scene, camera, canvas, people, crowd, cows, cowTops, smalls, smallPos, beams, beamPool, placeBeam, pk, packets, LB, towerTop, critTargets, lanes, laneMat, mw, mwMat, fiber, fiberMat, amb, pol, scrC, scx, scrTex, stageLight,
+    cam:{az:1.12, el:0.5, dist:0, tx:-14, ty:4, tz:-2}, assign:new Int16Array(MAXP), cells:[], active:false, last:0, idle:0, beamT:0, beamAims:[]};
+  setupControls();
+  resize();
+  new ResizeObserver(resize).observe(document.getElementById('stage'));
+  sceneUpdate();
+}
+
+function resize(){
+  if(!R) return;
+  const el = document.getElementById('stage'); const w = el.clientWidth, h = el.clientHeight;
+  if(!w||!h) return;
+  R.renderer.setSize(w, h, false); R.camera.aspect = w/h; R.camera.updateProjectionMatrix();
+  if(!R.cam.dist) R.cam.dist = w/h < 0.8 ? 190 : w/h < 1.2 ? 160 : 135;
+}
+function setupControls(){
+  const c = R.canvas; let drag=null;
+  c.addEventListener('pointerdown', e=>{ drag={x:e.clientX,y:e.clientY,type:e.pointerType}; R.idle=0; });
+  window.addEventListener('pointermove', e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+    R.cam.az -= dx*0.006; if(drag.type==='mouse') R.cam.el = Math.min(1.35, Math.max(0.12, R.cam.el + dy*0.004)); R.idle=0; });
+  window.addEventListener('pointerup', ()=>{ drag=null; });
+  window.addEventListener('pointercancel', ()=>{ drag=null; });
+  c.addEventListener('wheel', e=>{ if(window.innerWidth<=980 && !e.ctrlKey) return; e.preventDefault(); R.cam.dist = Math.min(220, Math.max(45, R.cam.dist*(1+e.deltaY*0.0012))); R.idle=0; }, {passive:false});
+  document.getElementById('zin').addEventListener('click', ()=>{ R.cam.dist=Math.max(45,R.cam.dist*0.85); R.idle=0; });
+  document.getElementById('zout').addEventListener('click', ()=>{ R.cam.dist=Math.min(220,R.cam.dist*1.18); R.idle=0; });
+}
+
+const COL = {ok:0x3ddc84, warn:0xf5b942, bad:0xff5a4f};
+const loadCol = rho => rho<=0.8 ? COL.ok : rho<=1.05 ? COL.warn : COL.bad;
+
+function sceneUpdate(){
+  if(!R) return;
+  const n = Math.round(S.people/4);
+  R.people.count = Math.min(MAXP, n);
+  // cells
+  const cells = [];
+  const tTop = R.towerTop;
+  const stations = [{p:tTop, az:Math.atan2(tTop.z, tTop.x/SX)}];
+  R.cows.forEach((g,i)=>{ g.visible = !!S.cow || g.userData.k>0.01; const top = new THREE.Vector3(g.position.x, 16.5, g.position.z); R.cowTops[i].copy(top); if(S.cow) stations.push({p:top, az:Math.atan2(top.z, top.x/SX)}); });
+  const nMacro = S.cow ? 9 : 3;
+  const aims = []; for(let k=0;k<nMacro;k++) aims.push(-Math.PI + (k+0.5)*Math.PI*2/nMacro);
+  // assign aims to stations (3 each), greedy by angular distance
+  const angd = (a,b)=>{ let d=Math.abs(a-b)%(Math.PI*2); return d>Math.PI? Math.PI*2-d : d; };
+  const used = new Array(stations.length).fill(0);
+  const aimSt = aims.map(()=>-1);
+  const pairs = []; aims.forEach((a,i)=>stations.forEach((s,j)=>pairs.push([angd(a,s.az),i,j]))); pairs.sort((x,y)=>x[0]-y[0]);
+  pairs.forEach(([d,i,j])=>{ if(aimSt[i]<0 && used[j]<3){ aimSt[i]=j; used[j]++; } });
+  aims.forEach((a,i)=>cells.push({type:'m', from:stations[aimSt[i]].p, az:a, sum:new THREE.Vector3(), cnt:0, members:[]}));
+  const nSmall = S.small ? 12 : 0;
+  for(let k=0;k<nSmall;k++) cells.push({type:'s', from:R.smallPos[k], sum:new THREE.Vector3(), cnt:0, members:[]});
+  // assign people
+  const crowd = R.crowd;
+  for(let i=0;i<R.people.count;i++){
+    const p = crowd[i]; let best=0;
+    if(nSmall && p.r < P.smallShare){
+      let bd=1e9; for(let k=0;k<nSmall;k++){ const sp=R.smallPos[k]; const d=(sp.x-p.x)**2+(sp.z-p.z)**2; if(d<bd){bd=d;best=nMacro+k;} }
+    } else {
+      let bd=1e9; for(let k=0;k<nMacro;k++){ const d=angd(p.az, aims[k]); if(d<bd){bd=d;best=k;} }
+    }
+    R.assign[i]=best; const c=cells[best]; c.sum.x+=p.x; c.sum.y+=p.y; c.sum.z+=p.z; c.cnt++; if(c.members.length<400) c.members.push(i);
+  }
+  cells.forEach(c=>{ c.center = c.cnt ? c.sum.clone().multiplyScalar(1/c.cnt) : new THREE.Vector3(); let v=0; c.members.forEach(i=>{ const p=crowd[i]; v+=(p.x-c.center.x)**2+(p.z-c.center.z)**2; }); c.spread = c.members.length? Math.sqrt(v/c.members.length):3; });
+  R.cells = cells;
+  // colors of people
+  const col = new THREE.Color();
+  const slow = M.speed < 0.5, mid = M.speed < 2;
+  for(let i=0;i<R.people.count;i++){
+    const r = crowd[(i*7919)%R.people.count].r; // decorrelated
+    const c = (r < M.drops) ? COL.bad : slow ? COL.warn : (mid && r < M.drops + 0.35) ? COL.warn : COL.ok;
+    R.people.setColorAt(i, col.setHex(c));
+  }
+  if(R.people.instanceColor) R.people.instanceColor.needsUpdate = true;
+  R.dirtyBeams = true;
+  R.beamAims = [];
+  // labels text
+  const t = (kk,ru)=> lang==='ru'?ru:kk;
+  R.LB.tower.el.textContent = t('Мұнара','Вышка');
+  R.LB.cow.el.textContent = t('Мобильді станция','Мобильная станция');
+  R.LB.small.el.textContent = t('Шағын соталар','Малые соты');
+  R.LB.stage.el.textContent = t('Сахна','Сцена');
+  R.LB.core.el.textContent = t('Өзек желі','Ядро сети');
+  R.LB.bh.el.textContent = S.fiber ? t('Оптика 10 Гбит/с','Оптика 10 Гбит/с') : t('Радиорелелік 1 Гбит/с','Радиорелейка 1 Гбит/с');
+  R.LB.bh.el.className = 'lbl ' + (M.bottleneck==='bh' && M.rho>0.8 ? 'bad' : '');
+  const cs = (M.cLat<=60 && M.cDrop<=0.01) ? 'ok' : (M.cLat<=200 && M.cDrop<=0.08) ? 'warn' : 'bad';
+  R.LB.crit.el.textContent = t('Жедел жәрдем, полиция: ','Скорая, полиция: ') + fmtLat(M.cLat) + ' ' + latUnit(M.cLat);
+  R.LB.crit.el.className = 'lbl ' + cs;
+  R.LB.cow.el.dataset.off = S.cow ? '0':'1';
+  R.LB.small.el.dataset.off = S.small ? '0':'1';
+  R.mw.visible = !S.fiber;
+  R.fiber.visible = !!S.fiber;
+  R.laneMat.opacity = S.slice && S.tech==='g5' ? .55 : S.slice ? .25 : 0;
+  if(!R.active) renderOnce();
+}
+
+function spawnPacket(now){
+  const P_ = R.packets; let idx = -1;
+  for(let i=0;i<P_.length;i++){ if(!P_[i].alive){ idx=i; break; } }
+  if(idx<0) return;
+  const crit = Math.random() < 0.06;
+  const p = P_[idx];
+  if(crit){
+    const k = Math.random()<.5?0:1; p.curve = R.lanes[k]; p.from=null; p.to=null;
+    p.drop = Math.random() < M.cDrop; p.color = S.slice ? 0x4f8bff : (S.tech==='g4'?0xffb066:0x7fffe9);
+    p.dur = 0.5 + Math.min(3.5, M.cLat/350);
+  } else {
+    const n = R.people.count; if(!n) return;
+    const i = Math.floor(Math.random()*n); const c = R.cells[R.assign[i]]; if(!c) return;
+    const pp = R.crowd[i];
+    p.curve = null; p.from = c.from; p.to = new THREE.Vector3(pp.x, pp.y+.9, pp.z);
+    p.drop = Math.random() < M.drops; p.color = S.tech==='g4' ? 0xffb066 : 0x7fffe9;
+    p.dur = (c.type==='s'? .35 : .7) + Math.min(3.5, M.lat/350);
+  }
+  p.alive = true; p.t0 = now; p.dead = 0;
+  R.pk.setColorAt(idx, new THREE.Color(p.color));
+  if(R.pk.instanceColor) R.pk.instanceColor.needsUpdate = true;
+}
+
+function frame(now){
+  if(!R || !R.active) return;
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - (R.last||now))/1000); R.last = now;
+  R.idle += dt;
+  if(!reduce && R.idle > 4) R.cam.az += dt*0.035;
+  draw(now, dt);
+}
+function renderOnce(){ if(R) draw(performance.now(), 0); }
+
+function draw(now, dt){
+  const {camera, cam} = R;
+  if(!cam.dist) cam.dist = 135;
+  camera.position.set(cam.tx + Math.cos(cam.az)*Math.cos(cam.el)*cam.dist, cam.ty + Math.sin(cam.el)*cam.dist, cam.tz + Math.sin(cam.az)*Math.cos(cam.el)*cam.dist);
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+  // animate cow masts & small cells
+  R.cows.forEach(g=>{ const k = g.userData.k + ((S.cow?1:0) - g.userData.k)*Math.min(1, dt*3 || 1); g.userData.k=k; g.userData.mast.scale.y = Math.max(.001,k); g.visible = k>0.01; });
+  R.smalls.forEach((g,i)=>{ const target = S.small?1:0; const k = g.userData.k + (target-g.userData.k)*Math.min(1, dt*(3+i*.2) || 1); g.userData.k=k; g.scale.setScalar(Math.max(.001,k)); g.visible=k>0.01; });
+  // screen texture
+  const t = now/1000;
+  if(R.scx){ const x=R.scx; const g=x.createLinearGradient(0,0,256,128); const h=(t*40)%360; g.addColorStop(0,`hsl(${h},80%,55%)`); g.addColorStop(1,`hsl(${(h+120)%360},80%,45%)`); x.fillStyle=g; x.fillRect(0,0,256,128); x.fillStyle='rgba(255,255,255,.9)'; x.font='bold 34px sans-serif'; x.textAlign='center'; x.fillText('LIVE', 128, 76); R.scrTex.needsUpdate=true; }
+  R.beams.forEach((b,i)=>{ b.rotation.z = Math.sin(t*0.8 + i*1.7)*0.5; b.rotation.x = Math.cos(t*0.6 + i)*0.25 + 0.3; });
+  R.stageLight.intensity = 0.9 + Math.sin(t*3)*0.3;
+  // beams for cells
+  let bi = 0; const pool = R.beamPool;
+  const rhoM = M.rhoM, rhoS = M.rhoS;
+  R.beamT -= dt;
+  const retarget = R.beamT <= 0; if(retarget) R.beamT = 0.7;
+  R.cells.forEach((c,ci)=>{
+    if(!c.cnt) return;
+    const color = loadCol(c.type==='m'? rhoM : rhoS);
+    if(c.type==='m' && S.mimo && S.tech==='g5'){
+      for(let k=0;k<4;k++){
+        const key = ci*4+k;
+        if(retarget || !R.beamAims[key]){ const mi = c.members[Math.floor(Math.random()*c.members.length)]; const p=R.crowd[mi]; R.beamAims[key] = new THREE.Vector3(p.x, p.y, p.z); }
+        if(bi<pool.length) R.placeBeam(pool[bi++], c.from, R.beamAims[key], 1.6, color, .2);
+      }
+    } else {
+      const rad = Math.max(3, Math.min(14, c.spread*(c.type==='s'?1.1:1.0)));
+      if(bi<pool.length) R.placeBeam(pool[bi++], c.from, c.center, rad*(S.mimo&&c.type==='m'?0.8:1), color, c.type==='s'?.16:.11);
+    }
+    if(S.ca && bi<pool.length){ const rad = Math.max(3, Math.min(15, c.spread))*1.15; R.placeBeam(pool[bi++], c.from, c.center, rad, 0x9b7bff, .06); }
+  });
+  for(let i=bi;i<pool.length;i++) pool[i].visible=false;
+  // packets
+  if(dt>0){
+    const served = Math.min(M.cap, M.active*P.demand);
+    const rate = Math.max(15, Math.min(170, Math.log10(1+served)*42));
+    R.spawnAcc = (R.spawnAcc||0) + rate*dt;
+    while(R.spawnAcc>1){ spawnPacket(now); R.spawnAcc-=1; }
+  }
+  const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), s1 = new THREE.Vector3(1,1,1), s0 = new THREE.Vector3(0,0,0);
+  R.packets.forEach((p,i)=>{
+    if(!p.alive){ m4.compose(pos.set(0,-50,0), q, s0); R.pk.setMatrixAt(i,m4); return; }
+    let k = (now - p.t0)/1000/p.dur;
+    if(p.drop && k>0.55){ if(!p.dead){ p.dead=1; R.pk.setColorAt(i, new THREE.Color(0xff3b30)); if(R.pk.instanceColor) R.pk.instanceColor.needsUpdate=true; } k = 0.55; p.fall = (p.fall||0) + dt; if(p.fall>0.8){ p.alive=false; p.fall=0; } }
+    else if(k>=1){ p.alive=false; return; }
+    if(p.curve){ p.curve.getPoint(Math.min(1,k), pos); }
+    else { pos.lerpVectors(p.from, p.to, k); pos.y += Math.sin(Math.PI*k)*3; }
+    if(p.dead) pos.y -= (p.fall||0)*6;
+    const sc = p.dead ? Math.max(0.01, 1-(p.fall||0)) : 1;
+    m4.compose(pos, q, s1.set(sc,sc,sc)); R.pk.setMatrixAt(i, m4);
+  });
+  R.pk.instanceMatrix.needsUpdate = true;
+  // emergency light blink
+  const blink = Math.sin(t*10)>0; R.amb.userData.light.visible = blink; R.pol.userData.light.visible = !blink;
+  // backhaul pulse
+  if(M.bottleneck==='bh' && M.rho>0.8){ R.mwMat.color.setHex(Math.sin(t*6)>0?0xff5a4f:0xffb3ad); } else R.mwMat.color.setHex(0x9fc4ff);
+  R.renderer.render(R.scene, R.camera);
+  // labels
+  const w = R.canvas.clientWidth, h = R.canvas.clientHeight; const v = new THREE.Vector3();
+  Object.values(R.LB).forEach(o=>{ v.copy(o.pos).project(R.camera); const vis = v.z<1 && Math.abs(v.x)<1.1 && Math.abs(v.y)<1.1; o.el.style.display = vis?'':'none'; o.el.style.left = ((v.x+1)/2*w)+'px'; o.el.style.top = ((1-v.y)/2*h)+'px'; });
+}
+
+let io = null, inView = true, wanted = false;
+function sceneActive(on){
+  wanted = on;
+  if(!R) return;
+  const should = wanted && inView && !document.hidden;
+  if(should && !R.active){ R.active = true; R.last = performance.now(); requestAnimationFrame(frame); resize(); }
+  else if(!should){ R.active = false; }
+}
+document.addEventListener('visibilitychange', ()=>sceneActive(wanted));
+
+/* ================= BOOT ================= */
+try{ const s = JSON.parse(localStorage.getItem('tygyn-state')||'null'); if(s && typeof s==='object'){ ['tech','people','cow','small','mimo','ca','slice','fiber'].forEach(k=>{ if(k in s) S[k]=s[k]; }); } }catch(e){}
+if(S.tech!=='g4' && S.tech!=='g5') S.tech='g4';
+initScene();
+renderStatic();
+showView();
+if(REC) window.__tygyn = {S, P, update, model, get M(){return M;}, get R(){return R;}, setLang(l){lang=l; renderStatic();}};
+if(R){
+  io = new IntersectionObserver(es=>{ inView = es[0].isIntersecting; sceneActive(wanted); });
+  io.observe(document.getElementById('stage'));
+}
+})();
+</script>
+</body>
+</html>
